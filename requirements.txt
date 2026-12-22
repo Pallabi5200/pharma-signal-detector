@@ -1,0 +1,12 @@
+# Core HTTP & Data
+requests>=2.31.0
+pandas>=2.2.0
+numpy>=1.26.0
+
+# Biostatistics & Signal Detection
+scipy>=1.13.0
+statsmodels>=0.14.0
+
+# Visualization & Dashboard
+plotly>=5.20.0
+streamlit>=1.35.0

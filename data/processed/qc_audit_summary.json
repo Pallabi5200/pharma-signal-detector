@@ -1,0 +1,219 @@
+{
+  "audited_at_utc": "2026-12-22T10:44:07.802999+00:00",
+  "total_records": 1000,
+  "valid_dict_records": 1000,
+  "per_cohort_counts": {
+    "glp1": 500,
+    "background": 500
+  },
+  "date_range": {
+    "min_receivedate": "20260928",
+    "max_receivedate": "20260930"
+  },
+  "malformed_records": {
+    "non_dict_entries": 0,
+    "missing_safetyreportid": 0,
+    "missing_patient_block": 0,
+    "missing_or_empty_drugs": 0,
+    "missing_or_empty_reactions": 0
+  },
+  "duplicates": {
+    "total_valid_ids": 1000,
+    "unique_safetyreportids": 976,
+    "duplicate_occurrences": 24,
+    "distinct_duplicated_ids": 24,
+    "within_cohort_duplicates": {
+      "glp1": 0,
+      "background": 0
+    },
+    "cross_cohort_overlap_ids": 24
+  },
+  "missingness": {
+    "patient_age": {
+      "missing_count": 472,
+      "missing_pct": 47.2
+    },
+    "patient_sex": {
+      "missing_null_count": 170,
+      "missing_null_pct": 17.0,
+      "unknown_code_0_count": 0,
+      "unknown_code_0_pct": 0.0,
+      "effective_unspecified_count": 170,
+      "effective_unspecified_pct": 17.0
+    },
+    "patient_weight": {
+      "missing_count": 869,
+      "missing_pct": 86.9
+    },
+    "serious_overall": {
+      "missing_count": 0,
+      "missing_pct": 0.0,
+      "serious_yes_count": 449,
+      "serious_yes_pct": 44.9,
+      "serious_no_count": 551,
+      "serious_no_pct": 55.1
+    },
+    "seriousness_outcome_flags": {
+      "seriousnessdeath": {
+        "missing_count": 0,
+        "missing_pct": 0.0,
+        "flagged_yes_count": 40,
+        "flagged_yes_pct": 4.0
+      },
+      "seriousnesshospitalization": {
+        "missing_count": 0,
+        "missing_pct": 0.0,
+        "flagged_yes_count": 146,
+        "flagged_yes_pct": 14.6
+      },
+      "seriousnesslifethreatening": {
+        "missing_count": 0,
+        "missing_pct": 0.0,
+        "flagged_yes_count": 19,
+        "flagged_yes_pct": 1.9
+      },
+      "seriousnessdisabling": {
+        "missing_count": 0,
+        "missing_pct": 0.0,
+        "flagged_yes_count": 13,
+        "flagged_yes_pct": 1.3
+      },
+      "seriousnesscongenitalanomali": {
+        "missing_count": 0,
+        "missing_pct": 0.0,
+        "flagged_yes_count": 2,
+        "flagged_yes_pct": 0.2
+      },
+      "seriousnessother": {
+        "missing_count": 0,
+        "missing_pct": 0.0,
+        "flagged_yes_count": 329,
+        "flagged_yes_pct": 32.9
+      }
+    }
+  },
+  "top_raw_drug_names": [
+    {
+      "drug_name": "ZEPBOUND KWIKPEN",
+      "mentions": 262
+    },
+    {
+      "drug_name": "ZEPBOUND",
+      "mentions": 254
+    },
+    {
+      "drug_name": "MOUNJARO",
+      "mentions": 239
+    },
+    {
+      "drug_name": "DUPIXENT",
+      "mentions": 71
+    },
+    {
+      "drug_name": "OZEMPIC",
+      "mentions": 44
+    },
+    {
+      "drug_name": "TIRZEPATIDE",
+      "mentions": 34
+    },
+    {
+      "drug_name": "RINVOQ",
+      "mentions": 27
+    },
+    {
+      "drug_name": "TREMFYA",
+      "mentions": 27
+    },
+    {
+      "drug_name": "METFORMIN",
+      "mentions": 24
+    },
+    {
+      "drug_name": "TRULICITY",
+      "mentions": 23
+    },
+    {
+      "drug_name": "SPRAVATO",
+      "mentions": 22
+    },
+    {
+      "drug_name": "ALBUTEROL SULFATE",
+      "mentions": 20
+    },
+    {
+      "drug_name": "ENHERTU",
+      "mentions": 20
+    },
+    {
+      "drug_name": "ATORVASTATIN",
+      "mentions": 19
+    },
+    {
+      "drug_name": "OMEPRAZOLE",
+      "mentions": 19
+    }
+  ],
+  "top_meddra_reactions": [
+    {
+      "reaction_term": "Incorrect dose administered",
+      "mentions": 64
+    },
+    {
+      "reaction_term": "Nausea",
+      "mentions": 62
+    },
+    {
+      "reaction_term": "Drug ineffective",
+      "mentions": 61
+    },
+    {
+      "reaction_term": "Off label use",
+      "mentions": 48
+    },
+    {
+      "reaction_term": "Fatigue",
+      "mentions": 34
+    },
+    {
+      "reaction_term": "Product dose omission issue",
+      "mentions": 33
+    },
+    {
+      "reaction_term": "Diarrhoea",
+      "mentions": 30
+    },
+    {
+      "reaction_term": "Vomiting",
+      "mentions": 30
+    },
+    {
+      "reaction_term": "Death",
+      "mentions": 27
+    },
+    {
+      "reaction_term": "Injection site pain",
+      "mentions": 26
+    },
+    {
+      "reaction_term": "Impaired gastric emptying",
+      "mentions": 22
+    },
+    {
+      "reaction_term": "Dizziness",
+      "mentions": 21
+    },
+    {
+      "reaction_term": "Constipation",
+      "mentions": 18
+    },
+    {
+      "reaction_term": "Pruritus",
+      "mentions": 18
+    },
+    {
+      "reaction_term": "Headache",
+      "mentions": 17
+    }
+  ]
+}
