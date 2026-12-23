@@ -10,10 +10,13 @@ A modular, portfolio-grade pharmacovigilance pipeline analyzing real-world adver
 
 ```text
 pharma-signal-detector/
-├── app/                   # (Phase 4) Interactive Streamlit + Plotly dashboard
+├── .github/workflows/
+│   └── ci.yml             # Phase 4: GitHub Actions CI running unittest on push/PR
+├── app/
+│   └── dashboard.py       # Phase 4: Two-tab Streamlit + Plotly Safety Signal Dashboard
 ├── data/
 │   ├── raw/               # Locally cached openFDA JSON responses (git-ignored)
-│   └── processed/         # Structured QC audit summaries & processed artifacts
+│   └── processed/         # Structured QC audit summaries & signal detection CSV
 ├── sql/
 │   ├── schema.sql         # Phase 2: 3NF SQLite DDL (reports, drugs, reactions, qc_audit_log)
 │   └── analytics_queries.sql # Phase 2: CTE + window function queries
@@ -25,7 +28,8 @@ pharma-signal-detector/
 ├── tests/
 │   ├── test_phase1.py     # Unit tests for ingestion, caching, and QC audit logic
 │   ├── test_phase2.py     # Unit tests for 3NF schema, deduplication, and SQL queries
-│   └── test_signal_detection.py # Unit tests for ROR, Haldane-Anscombe, and FDR math
+│   ├── test_signal_detection.py # Unit tests for ROR, Haldane-Anscombe, and FDR math
+│   └── test_phase4.py     # Unit tests for Volcano/Forest plots and Markdown brief
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -55,7 +59,10 @@ python -m src.load_db --run-analytics
 # 6. Phase 3: Run biostatistics signal detection (ROR + 95% CI + BH-FDR)
 python -m src.signal_detection
 
-# 7. Run all unit tests (Phase 1 + Phase 2 + Phase 3)
+# 7. Phase 4: Launch the interactive Streamlit + Plotly dashboard
+streamlit run app/dashboard.py
+
+# 8. Run all unit tests (Phases 1–4)
 python -m unittest discover -s tests -v
 ```
 
@@ -103,3 +110,12 @@ Computed case-level 2x2 contingency tables, Reporting Odds Ratios (ROR) with 95%
   - `TIRZEPATIDE` + `Vomiting`: `a=25`, `ROR=5.77` (95% CI `2.19–15.21`), `FDR q = 0.00093`
   - `TIRZEPATIDE` + `Constipation`: `a=16`, `ROR=9.11` (95% CI `2.08–39.83`), `FDR q = 0.00515`
   - `DULAGLUTIDE` + `Intestinal obstruction`: `a=3`, `ROR=35.59` (95% CI `7.47–169.54`), `FDR q = 0.00221`
+
+---
+
+## Phase 4 (Interactive Dashboard & GitHub Actions CI)
+
+- **Two-Tab Streamlit + Plotly Dashboard (`app/dashboard.py`):**
+  - **Tab 1 — Data Quality & Reporting Trends:** KPI cards, missingness bar chart, serious outcome rates by drug group, quarterly report volume, and expandable `qc_audit_log`.
+  - **Tab 2 — Interactive Safety Signal Explorer:** Sidebar filters (GLP-1 drug, minimum case count `a`, max FDR threshold, significant-only toggle), interactive **Volcano Plot** (`log2(ROR)` vs. `-log10(FDR q-value)`), **Forest Plot** (ROR + 95% CI whiskers on a log scale), filterable results table, and one-click downloadable **Safety Signal Brief** (`.md` and `.csv`).
+- **Continuous Integration (`.github/workflows/ci.yml`):** Automatically runs `python -m unittest discover -s tests -v` on every push and pull request to `main`.
