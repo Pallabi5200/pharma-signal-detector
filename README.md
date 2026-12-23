@@ -20,10 +20,12 @@ pharma-signal-detector/
 ├── src/
 │   ├── fetch_faers.py     # Phase 1: openFDA ingestion with pagination & local caching
 │   ├── qc_audit.py        # Phase 1: Data Quality (QC) audit & plain-English report
-│   └── load_db.py         # Phase 2: ETL normalization, deduplication & SQLite loader
+│   ├── load_db.py         # Phase 2: ETL normalization, deduplication & SQLite loader
+│   └── signal_detection.py # Phase 3: 2x2 ROR, 95% CI, Fisher/Chi-Square & BH-FDR engine
 ├── tests/
 │   ├── test_phase1.py     # Unit tests for ingestion, caching, and QC audit logic
-│   └── test_phase2.py     # Unit tests for 3NF schema, deduplication, and SQL queries
+│   ├── test_phase2.py     # Unit tests for 3NF schema, deduplication, and SQL queries
+│   └── test_signal_detection.py # Unit tests for ROR, Haldane-Anscombe, and FDR math
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -50,7 +52,10 @@ python -m src.qc_audit
 # 5. Phase 2: Build 3NF SQLite database (data/faers.db) & preview analytical SQL queries
 python -m src.load_db --run-analytics
 
-# 6. Run all unit tests (Phase 1 + Phase 2)
+# 6. Phase 3: Run biostatistics signal detection (ROR + 95% CI + BH-FDR)
+python -m src.signal_detection
+
+# 7. Run all unit tests (Phase 1 + Phase 2 + Phase 3)
 python -m unittest discover -s tests -v
 ```
 
@@ -82,3 +87,19 @@ Normalized raw JSON into `data/faers.db` (`reports`, `drugs`, `reactions`, `qc_a
 - **Top Adverse Events per GLP-1 Drug (CTE + `DENSE_RANK`):** `Impaired gastric emptying` ranked #1 for both `SEMAGLUTIDE` (10.57%) and `DULAGLUTIDE` (11.29%), while `LIRAGLUTIDE` showed device-related reports (`Device malfunction`, `Device mechanical issue`).
 - **Serious Outcome Rates (CTE + `RANK`):** Across unique reports in this snapshot, serious rates were `89.47%` for `SEMAGLUTIDE` (n=38), `82.61%` for `DULAGLUTIDE` (n=23), `58.57%` for `BACKGROUND_NON_GLP1` (n=449), `47.06%` for `LIRAGLUTIDE` (n=17), and `29.31%` for `TIRZEPATIDE` (n=464, driven heavily by non-serious pen/dosing reports).
 - **Quarterly Reporting Trends (CTE + `SUM`/`LAG` Window Functions):** In `2026-Q3`, `527` unique reports involved a target GLP-1 drug vs. `449` non-GLP-1 background reports.
+
+---
+
+## Phase 3 Findings (Biostatistics Signal Detection Engine)
+
+Computed case-level 2x2 contingency tables, Reporting Odds Ratios (ROR) with 95% Woolf CIs (with Haldane-Anscombe `+0.5` correction on zero cells), Fisher's Exact / Yates-corrected Chi-Square p-values, and Benjamini-Hochberg FDR q-values (`data/processed/signal_detection_results.csv`):
+
+- **Summary:** `82` `(drug, MedDRA reaction)` pairs met `a >= 3` -> **`17` statistically significant signals** (`ROR CI lower > 1.0` and `FDR q < 0.05`).
+- **Edge-Case & Test Transparency:** Haldane-Anscombe `+0.5` correction applied to `14` zero-cell pairs; Cochran's rule selected `Fisher's Exact` for `53` pairs and `Chi-Square` for `29` pairs.
+- **Notable Clinical Signals:**
+  - `SEMAGLUTIDE` + `Impaired gastric emptying`: `a=13`, `ROR=60.45` (95% CI `23.00–158.85`), `FDR q < 0.00001`
+  - `DULAGLUTIDE` + `Impaired gastric emptying`: `a=7`, `ROR=29.34` (95% CI `10.44–82.45`), `FDR q < 0.00001`
+  - `TIRZEPATIDE` + `Nausea`: `a=53`, `ROR=8.12` (95% CI `3.82–17.28`), `FDR q < 0.00001`
+  - `TIRZEPATIDE` + `Vomiting`: `a=25`, `ROR=5.77` (95% CI `2.19–15.21`), `FDR q = 0.00093`
+  - `TIRZEPATIDE` + `Constipation`: `a=16`, `ROR=9.11` (95% CI `2.08–39.83`), `FDR q = 0.00515`
+  - `DULAGLUTIDE` + `Intestinal obstruction`: `a=3`, `ROR=35.59` (95% CI `7.47–169.54`), `FDR q = 0.00221`
